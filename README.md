@@ -1,58 +1,70 @@
 # Recorder
 
-Writes down what the game does, one line for each second, to find the cause of slow moments and crashes.
+Writes down what happens while you play, one line for each second. It is a tool to find out afterwards why the game was slow, stood still or crashed. It changes nothing in the game.
 
-An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
+This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
 ## What you need
 
-- GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
+- GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
+- [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
 
 1. Install everything under "What you need".
-2. Build the add-on, see "Build". There are no ready builds here yet.
-3. Close the game and put the `.asi` file into a new folder in `modloader`, for example `modloader/Recorder/`.
-4. Start the game. To remove the add-on, delete the file again.
+2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.Recorder.asi`.
+3. Close the game. Make a new folder in `modloader`, for example `modloader/Recorder`, and copy `AppRecipes.Recorder.asi` into it.
+4. Start the game. When the add-on works, the file `recorder.csv` appears in the same folder and grows by one line each second.
 
-I install my own setup with [App Recipes](https://github.com/Jorl17/app-recipes), my personal tool that puts a whole modded game together from a recipe. You do not need it for this add-on.
+To remove the add-on, delete that folder.
+
+I normally install my whole game with [App Recipes](https://github.com/Jorl17/app-recipes), my personal installer. You do not need it here.
 
 ## How it works
 
-AppRecipes.Recorder.asi 1.3.1: writes down what GTA San Andreas 1.0 US does, one line for each second and one for each event, so that a
-question about the last minutes can be answered without another start of the game.
+We write three files next to the add-on:
 
-Next to this add-on:
-    recorder.csv     one line for each second. The first line has the names of the columns.
-    events.txt       icons that come and go on the map, missions, saves, long frames, places where CJ is moved, death, loading.
-    pauses.txt       where the game was while a frame took very long: the functions on its stack, the innermost first, and
-                     where the thread that reads models from the disk was at the same moment. When Windows is opening or
-                     looking up a file, we also write its name.
-                     We have to stop the game for a moment to read its stack, so we only do that when there is a file stacks.on
-                     next to this add-on. Without it, we write only how long the frame took.
-The files of the three games before have the numbers 1 to 3 in their names.
+- **`recorder.csv`** has one line for each second, with the frame rate, the longest frame, the time for each part of a frame, the position of CJ, the number of people, cars and visible things, the memory and more. The first line contains the names of the columns.
+- **`events.txt`** has a line for each event: missions, saves, loading, death, long frames, icons that appear or disappear on the map, and moments in which CJ is moved to another place.
+- **`pauses.txt`** contains the length of each very long frame. It can also contain where the game was at that moment, see below.
 
-## Addresses
+The files of the last three games stay there, with the numbers 1 to 3 in their names.
 
-What we read, call or change in `gta_sa.exe` 1.0 US, with the names from the source:
+**Where a long frame came from.** For this we have to stop the game for a moment and read its stack, so it is off normally. To switch it on, make an empty file `stacks.on` next to the add-on. Then `pauses.txt` also contains the functions on the stack, with the innermost first, and what the thread that reads models from the disk was doing. When Windows was opening a file at that moment, its name is there too.
 
-| Address | Name | |
+With [HDR Output](https://github.com/Jorl17/gtasa-hdr-output), the lines also contain the time that we waited for the graphics card.
+
+### Addresses in gta_sa.exe 1.0 US
+
+We read, call or change these addresses:
+
+| Address | Name in the source | What it is |
 |---|---|---|
 | `0x406560` | `LOADER_START` | the function of the thread that reads models from the disk |
+| `0x53E981` | `PART` | in Idle: the call of one part of a frame, whose time we measure |
+| `0x53E9F9` | `PART` | in Idle: the call of one part of a frame, whose time we measure |
+| `0x53EABF` | `PART` | in Idle: the call of one part of a frame, whose time we measure |
+| `0x53EAD3` | `PART` | in Idle: the call of one part of a frame, whose time we measure |
+| `0x53EB12` | `PART` | in Idle: the call of one part of a frame, whose time we measure |
+| `0x53EC01` | `PART` | in Idle: the call of one part of a frame, whose time we measure |
 | `0x553522` | `VISIBLE_CODE` | in CRenderer::AddEntityToRenderList: the address of the number of visible things, after mov eax |
-| `0xA8B42C` | `SCRIPTS` |  |
-| `0xB6F9CC` | `CAMERA` |  |
-| `0xB7CB84` | `GAME_CLOCK` |  |
-| `0xB7CD98` | `PLAYER` |  |
-| `0xBA86F0` | `TRACES` |  |
+| `0xA8B42C` | `SCRIPTS` | the list of running scripts |
+| `0xB6F9CC` | `CAMERA` | the position of the camera |
+| `0xB7CB84` | `GAME_CLOCK` | the time of the game in milliseconds |
+| `0xB7CD98` | `PLAYER` | CWorld::Players[0].m_pPed |
+| `0xBA86F0` | `TRACES` | the list of icons on the map |
 
-## Build
+## Build and tests
 
-`sh build.sh`, with the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (i686) in `PATH`.
+Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
 
-Tests: `test_recorder.c`. The comment at the top of each one says how to run it.
+    sh build.sh
+
+The test runs the add-on in a small stand-in for the game. It needs only the folder with the built add-on, and writes the three files there:
+
+    test_recorder.exe <full path of the folder with AppRecipes.Recorder.asi>
 
 ## Licence
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods to their authors. This project has no connection to them.
+GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods belong to their authors. This project has no connection to them.
