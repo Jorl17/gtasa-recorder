@@ -1,6 +1,6 @@
 # Recorder
 
-Writes down what happens while you play, one line for each second. It is a tool to find out afterwards why the game was slow, stood still or crashed. It changes nothing in the game.
+Writes down what happens while you play, one line for each second. It is a tool to find out afterwards why the game was slow, stood still or crashed. Nothing in the game changes.
 
 This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
@@ -31,7 +31,7 @@ We write three files next to the add-on:
 
 The files of the last three games stay there, with the numbers 1 to 3 in their names.
 
-**Where a long frame came from.** For this we have to stop the game for a moment and read its stack, so it is off normally. To switch it on, make an empty file `stacks.on` next to the add-on. Then `pauses.txt` also contains the functions on the stack, with the innermost first, and what the thread that reads models from the disk was doing. When Windows was opening a file at that moment, its name is there too.
+**Where a long frame came from.** For this we have to stop the game for a moment and read its stack, so it is off normally. To switch it on, make an empty file `stacks.on` next to the add-on. Then `pauses.txt` also contains the functions on the stack, with the innermost first, and what the thread that reads models from the disk was doing. When Windows was opening a file at that moment, you also find the name of the file there.
 
 With [HDR Output](https://github.com/Jorl17/gtasa-hdr-output), the lines also contain the time that we waited for the graphics card.
 
@@ -61,7 +61,7 @@ Put the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in 
 
     sh build.sh
 
-The test runs the add-on in a small stand-in for the game. It needs only the folder with the built add-on, and writes the three files there:
+The test runs the add-on in a small stand-in for the game. You need only the folder with the built add-on. The three files are written there:
 
     test_recorder.exe <full path of the folder with AppRecipes.Recorder.asi>
 
